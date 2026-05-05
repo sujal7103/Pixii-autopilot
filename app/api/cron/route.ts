@@ -3,6 +3,7 @@ import { getDB } from '@/lib/db';
 import { scrapeAmazonListing } from '@/lib/scraper';
 import { detectChanges } from '@/lib/differ';
 import { generateBrief } from '@/lib/claude';
+import { sendChangeAlert, type ChangeWithBrief } from '@/lib/email';
 
 export async function GET(req: NextRequest) {
   const secret = req.headers.get('x-cron-secret');
@@ -17,6 +18,7 @@ export async function GET(req: NextRequest) {
   for (const dashboard of dashboards) {
     try {
       const ownListing = await scrapeAmazonListing(dashboard.asin);
+      const alertItems: ChangeWithBrief[] = [];
 
       for (const compAsin of (dashboard.competitor_asins || []).slice(0, 5)) {
         const prevSnaps = await db`
@@ -51,12 +53,17 @@ export async function GET(req: NextRequest) {
               INSERT INTO briefs (dashboard_id, change_id, brief_text, pixii_prompt)
               VALUES (${dashboard.id}, ${changeRows[0].id}, ${brief.briefText}, ${brief.pixiiPrompt})
             `;
+            alertItems.push({ change, brief });
             totalChanges++;
           }
         }
       }
 
       await db`UPDATE dashboards SET last_scanned_at = NOW() WHERE id = ${dashboard.id}`;
+
+      if (alertItems.length > 0) {
+        await sendChangeAlert(dashboard.email, dashboard.id, dashboard.asin, alertItems);
+      }
     } catch (err) {
       console.error(`[cron] Error processing dashboard ${dashboard.id}:`, err);
     }

@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import type { Change } from './differ';
 import type { ListingSnapshot } from './scraper';
 
@@ -7,26 +7,24 @@ export interface Brief {
   pixiiPrompt: string;
 }
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 export async function generateBrief(change: Change, listing: ListingSnapshot): Promise<Brief> {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.GEMINI_API_KEY) {
     return getMockBrief(change, listing);
   }
 
   try {
-    const response = await client.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 600,
-      system: `You are a Pixii creative strategist. Pixii is an AI tool for Amazon sellers that creates professional product images and A+ content in minutes.
+    const model = genAI.getGenerativeModel({
+      model: 'gemini-2.0-flash',
+      systemInstruction: `You are a Pixii creative strategist. Pixii is an AI tool for Amazon sellers that creates professional product images and A+ content in minutes.
 
 Your job: when a competitor makes a listing change, explain the strategic threat and write a ready-to-use Pixii creative brief so the seller can respond immediately.
 
 Be direct, punchy, and action-oriented. Talk like a growth advisor, not a copywriter.`,
-      messages: [
-        {
-          role: 'user',
-          content: `A competitor just changed their Amazon listing. Here's what happened:
+    });
+
+    const result = await model.generateContent(`A competitor just changed their Amazon listing. Here's what happened:
 
 Product: ${listing.title}
 ASIN: ${listing.asin}
@@ -44,12 +42,9 @@ Format as JSON:
 {
   "briefText": "THREAT: ...\\n\\nYOUR MOVE: ...",
   "pixiiPrompt": "Create a product image that..."
-}`,
-        },
-      ],
-    });
+}`);
 
-    const text = response.content[0].type === 'text' ? response.content[0].text : '';
+    const text = result.response.text();
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       return JSON.parse(jsonMatch[0]) as Brief;
@@ -57,7 +52,7 @@ Format as JSON:
 
     return getMockBrief(change, listing);
   } catch (err) {
-    console.error('[claude] Error generating brief:', err);
+    console.error('[gemini] Error generating brief:', err);
     return getMockBrief(change, listing);
   }
 }

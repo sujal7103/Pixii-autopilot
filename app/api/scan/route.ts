@@ -3,6 +3,7 @@ import { getDB } from '@/lib/db';
 import { scrapeAmazonListing } from '@/lib/scraper';
 import { detectChanges } from '@/lib/differ';
 import { generateBrief } from '@/lib/claude';
+import { sendChangeAlert, type ChangeWithBrief } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,6 +23,8 @@ export async function POST(req: NextRequest) {
     `;
 
     let newChanges = 0;
+    const alertItems: ChangeWithBrief[] = [];
+
     for (const compAsin of (dashboard.competitor_asins || []).slice(0, 5)) {
       const prevSnaps = await db`
         SELECT * FROM snapshots WHERE dashboard_id = ${dashboardId} AND asin = ${compAsin}
@@ -55,12 +58,17 @@ export async function POST(req: NextRequest) {
             INSERT INTO briefs (dashboard_id, change_id, brief_text, pixii_prompt)
             VALUES (${dashboardId}, ${changeRows[0].id}, ${brief.briefText}, ${brief.pixiiPrompt})
           `;
+          alertItems.push({ change, brief });
           newChanges++;
         }
       }
     }
 
     await db`UPDATE dashboards SET last_scanned_at = NOW() WHERE id = ${dashboardId}`;
+
+    if (alertItems.length > 0) {
+      await sendChangeAlert(dashboard.email, dashboardId, dashboard.asin, alertItems);
+    }
 
     return NextResponse.json({ success: true, newChanges });
   } catch (err) {
