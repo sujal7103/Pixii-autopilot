@@ -60,22 +60,20 @@ export function ChangeCard({ change, isSelected, onClick }: ChangeCardProps) {
         width: '100%',
         textAlign: 'left',
         background: isSelected ? cfg.bg : 'var(--bg-raised)',
-        border: `1px solid ${isSelected ? cfg.border : 'var(--border-default)'}`,
+        borderTop: `1px solid ${isSelected ? cfg.border : 'var(--border-default)'}`,
+        borderRight: `1px solid ${isSelected ? cfg.border : 'var(--border-default)'}`,
+        borderBottom: `1px solid ${isSelected ? cfg.border : 'var(--border-default)'}`,
         borderLeft: `3px solid ${cfg.dot}`,
         borderRadius: '6px',
         padding: '12px',
         cursor: 'pointer',
         fontFamily: 'var(--font-ui)',
         color: 'var(--text-primary)',
-        transition: 'background-color 120ms ease, border-color 120ms ease',
+        transition: 'background-color 120ms ease',
         display: 'block',
       }}
-      onMouseEnter={e => {
-        if (!isSelected) (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-hover)';
-      }}
-      onMouseLeave={e => {
-        if (!isSelected) (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-raised)';
-      }}
+      onMouseEnter={e => { if (!isSelected) (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-hover)'; }}
+      onMouseLeave={e => { if (!isSelected) (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-raised)'; }}
     >
       {/* Header row */}
       <div className="flex items-center justify-between gap-2 mb-2">

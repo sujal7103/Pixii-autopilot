@@ -20,7 +20,7 @@ export async function generateBrief(change: Change, listing: ListingSnapshot): P
 
   try {
     const model = getGenAI().getGenerativeModel({
-      model: 'gemini-2.0-flash',
+      model: 'gemini-1.5-flash',
       systemInstruction: `You are a Pixii creative strategist. Pixii is an AI tool for Amazon sellers that creates professional product images and A+ content in minutes.
 
 Your job: when a competitor makes a listing change, explain the strategic threat and write a ready-to-use Pixii creative brief so the seller can respond immediately.
