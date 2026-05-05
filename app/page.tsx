@@ -55,67 +55,95 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d0d1a] flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg-base)' }}>
       {/* Nav */}
-      <nav className="flex items-center justify-between px-8 py-5 border-b border-white/5">
+      <nav
+        className="flex items-center justify-between px-8 py-4 flex-shrink-0"
+        style={{ borderBottom: '1px solid var(--border-default)', height: '52px', boxSizing: 'border-box' }}
+      >
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 bg-violet-600 rounded-lg flex items-center justify-center">
-            <Zap className="w-4 h-4 text-white fill-white" />
+          <div
+            className="w-6 h-6 rounded-[4px] flex items-center justify-center"
+            style={{ background: '#7c3aed' }}
+          >
+            <Zap className="w-3.5 h-3.5 text-white fill-white" />
           </div>
-          <span className="font-bold text-white text-lg tracking-tight">Pixii Autopilot</span>
+          <span className="font-semibold text-white text-sm tracking-tight">Pixii Autopilot</span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-gray-400">
-          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+        <div className="flex items-center gap-1.5" style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
+          <span
+            className="inline-block w-1.5 h-1.5 rounded-full"
+            style={{ background: '#4ade80', animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' }}
+          />
           Nightly scans active
         </div>
       </nav>
 
       {/* Hero */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4 py-20">
-        <div className="max-w-2xl w-full text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-violet-500/10 border border-violet-500/20 rounded-full text-xs text-violet-400 mb-6">
+      <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
+        <div className="max-w-xl w-full text-center mb-10">
+          <div
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-[9999px] mb-6"
+            style={{
+              background: 'var(--accent-highlight-muted)',
+              border: '1px solid rgba(0,112,243,0.2)',
+              fontSize: '11px',
+              color: 'var(--accent-highlight)',
+              letterSpacing: '0.04em',
+            }}
+          >
             <Moon className="w-3 h-3" />
-            Updated every night · Powered by Claude AI
+            UPDATED EVERY NIGHT · POWERED BY GEMINI AI
           </div>
 
-          <h1 className="text-5xl font-bold text-white leading-tight mb-4">
-            Know when your
-            <span className="text-violet-400"> competitors</span>
+          <h1
+            className="font-bold text-white leading-tight mb-4"
+            style={{ fontSize: '40px', letterSpacing: '-0.02em' }}
+          >
+            Know when your{' '}
+            <span style={{ color: 'var(--text-secondary)' }}>competitors</span>
             <br />change their listings
           </h1>
 
-          <p className="text-lg text-gray-400 leading-relaxed mb-2">
+          <p style={{ fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '8px' }}>
             Pixii Autopilot monitors Amazon listings nightly and fires when a competitor
             changes their images, bullets, or price.
           </p>
-          <p className="text-base text-gray-500">
+          <p style={{ fontSize: '13px', color: 'var(--text-tertiary)' }}>
             You get an instant Pixii creative brief — ready to respond before they outrank you.
           </p>
         </div>
 
-        {/* How it works row */}
-        <div className="flex items-center gap-4 mb-12 text-sm">
+        {/* How it works */}
+        <div className="flex items-center gap-3 mb-10" style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>
           {[
-            { icon: '🔍', label: 'Monitor nightly' },
-            { icon: '⚡', label: 'Detect changes' },
-            { icon: '✨', label: 'Generate brief' },
-            { icon: '🎨', label: 'Create in Pixii' },
+            { icon: '⬡', label: 'Monitor nightly' },
+            { icon: '⬡', label: 'Detect changes' },
+            { icon: '⬡', label: 'Generate brief' },
+            { icon: '⬡', label: 'Create in Pixii' },
           ].map((step, i) => (
             <div key={i} className="flex items-center gap-3">
-              <div className="flex items-center gap-2 text-gray-400">
-                <span>{step.icon}</span>
-                <span>{step.label}</span>
-              </div>
-              {i < 3 && <ArrowRight className="w-3.5 h-3.5 text-gray-600" />}
+              <span>{step.label}</span>
+              {i < 3 && <ArrowRight className="w-3 h-3" style={{ color: 'var(--border-strong)' }} />}
             </div>
           ))}
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="w-full max-w-lg space-y-4">
-          <div className="bg-[#1a1a2e] border border-white/10 rounded-2xl p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="w-full max-w-md space-y-3">
+          <div
+            className="space-y-4 p-5"
+            style={{
+              background: 'var(--bg-raised)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: '6px',
+            }}
+          >
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">
+              <label
+                className="block font-medium mb-1.5"
+                style={{ fontSize: '12px', color: 'var(--text-secondary)' }}
+              >
                 Your ASIN
               </label>
               <input
@@ -124,20 +152,46 @@ export default function Home() {
                 onChange={e => setAsin(e.target.value)}
                 placeholder="B0XXXXXXXXX"
                 required
-                className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/20 font-mono"
+                style={{
+                  width: '100%',
+                  height: '32px',
+                  background: 'var(--bg-input)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '4px',
+                  padding: '0 12px',
+                  color: 'var(--text-primary)',
+                  fontSize: '13px',
+                  fontFamily: 'var(--font-mono)',
+                  outline: 'none',
+                  transition: 'border-color 120ms ease',
+                }}
+                onFocus={e => (e.target.style.borderColor = 'var(--border-focus)')}
+                onBlur={e => (e.target.style.borderColor = 'var(--border-strong)')}
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-sm font-medium text-gray-300">
-                  Competitor ASINs <span className="text-gray-500">(up to 5)</span>
+                <label
+                  className="font-medium"
+                  style={{ fontSize: '12px', color: 'var(--text-secondary)' }}
+                >
+                  Competitor ASINs{' '}
+                  <span style={{ color: 'var(--text-tertiary)' }}>(up to 5)</span>
                 </label>
                 {competitors.length < 5 && (
                   <button
                     type="button"
                     onClick={addCompetitor}
-                    className="text-xs text-violet-400 hover:text-violet-300 flex items-center gap-1"
+                    className="flex items-center gap-1"
+                    style={{
+                      fontSize: '11px',
+                      color: 'var(--accent-highlight)',
+                      background: 'none',
+                      border: 0,
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
                   >
                     <Plus className="w-3 h-3" /> Add
                   </button>
@@ -151,13 +205,36 @@ export default function Home() {
                       value={comp}
                       onChange={e => updateCompetitor(i, e.target.value)}
                       placeholder={`B0YYYYY${i + 1}XX`}
-                      className="flex-1 bg-black/30 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-violet-500/50 font-mono"
+                      style={{
+                        flex: 1,
+                        height: '32px',
+                        background: 'var(--bg-input)',
+                        border: '1px solid var(--border-strong)',
+                        borderRadius: '4px',
+                        padding: '0 12px',
+                        color: 'var(--text-primary)',
+                        fontSize: '13px',
+                        fontFamily: 'var(--font-mono)',
+                        outline: 'none',
+                        transition: 'border-color 120ms ease',
+                      }}
+                      onFocus={e => (e.target.style.borderColor = 'var(--border-focus)')}
+                      onBlur={e => (e.target.style.borderColor = 'var(--border-strong)')}
                     />
                     {competitors.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeCompetitor(i)}
-                        className="text-gray-600 hover:text-red-400 transition-colors p-2"
+                        style={{
+                          background: 'none',
+                          border: 0,
+                          cursor: 'pointer',
+                          color: 'var(--text-ghost)',
+                          padding: '0 6px',
+                          transition: 'color 120ms ease',
+                        }}
+                        onMouseEnter={e => ((e.target as HTMLElement).style.color = 'var(--status-error)')}
+                        onMouseLeave={e => ((e.target as HTMLElement).style.color = 'var(--text-ghost)')}
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -168,8 +245,11 @@ export default function Home() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">
-                <Bell className="w-3.5 h-3.5 inline mr-1.5 text-violet-400" />
+              <label
+                className="flex items-center gap-1.5 font-medium mb-1.5"
+                style={{ fontSize: '12px', color: 'var(--text-secondary)' }}
+              >
+                <Bell className="w-3 h-3" style={{ color: 'var(--accent-highlight)' }} />
                 Alert email
               </label>
               <input
@@ -178,36 +258,79 @@ export default function Home() {
                 onChange={e => setEmail(e.target.value)}
                 placeholder="you@brand.com"
                 required
-                className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/20"
+                style={{
+                  width: '100%',
+                  height: '32px',
+                  background: 'var(--bg-input)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '4px',
+                  padding: '0 12px',
+                  color: 'var(--text-primary)',
+                  fontSize: '13px',
+                  outline: 'none',
+                  transition: 'border-color 120ms ease',
+                }}
+                onFocus={e => (e.target.style.borderColor = 'var(--border-focus)')}
+                onBlur={e => (e.target.style.borderColor = 'var(--border-strong)')}
               />
             </div>
 
             {error && (
-              <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+              <div
+                className="px-3 py-2 text-sm"
+                style={{
+                  background: 'var(--status-error-muted)',
+                  border: '1px solid rgba(244,71,71,0.3)',
+                  borderRadius: '4px',
+                  color: 'var(--status-error)',
+                  fontSize: '12px',
+                }}
+              >
                 {error}
-              </p>
+              </div>
             )}
 
             <button
               type="submit"
               disabled={loading || !asin || !email}
-              className="w-full bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors text-sm"
+              className="w-full flex items-center justify-center gap-2 font-semibold"
+              style={{
+                height: '36px',
+                background: loading || !asin || !email ? '#1e1e1e' : 'var(--accent-primary)',
+                color: loading || !asin || !email ? 'var(--text-ghost)' : '#000',
+                border: 0,
+                borderRadius: '4px',
+                fontSize: '13px',
+                cursor: loading || !asin || !email ? 'not-allowed' : 'pointer',
+                transition: 'background-color 120ms ease',
+              }}
+              onMouseEnter={e => {
+                if (!loading && asin && email)
+                  (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent-primary-hover)';
+              }}
+              onMouseLeave={e => {
+                if (!loading && asin && email)
+                  (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent-primary)';
+              }}
             >
               {loading ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div
+                    className="w-3.5 h-3.5 rounded-full border-2"
+                    style={{ borderColor: 'rgba(0,0,0,0.3)', borderTopColor: '#000', animation: 'spin 0.6s linear infinite' }}
+                  />
                   Scanning listings...
                 </>
               ) : (
                 <>
                   Start Monitoring
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}
             </button>
           </div>
 
-          <p className="text-center text-xs text-gray-600">
+          <p className="text-center" style={{ fontSize: '11px', color: 'var(--text-ghost)' }}>
             Scans run nightly at 2 AM UTC · No credit card required
           </p>
         </form>

@@ -85,43 +85,67 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0d0d1a] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin" />
-          <p className="text-gray-400 text-sm">Scanning listings...</p>
-        </div>
+      <div
+        className="min-h-screen flex items-center justify-center flex-col gap-3"
+        style={{ background: 'var(--bg-base)' }}
+      >
+        <div
+          className="w-8 h-8 rounded-full border-2"
+          style={{
+            borderColor: 'var(--border-default)',
+            borderTopColor: 'var(--text-secondary)',
+            animation: 'spin 0.7s linear infinite',
+          }}
+        />
+        <p style={{ fontSize: '13px', color: 'var(--text-tertiary)' }}>Scanning listings...</p>
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-[#0d0d1a] flex items-center justify-center">
-        <p className="text-gray-400">Dashboard not found</p>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg-base)' }}>
+        <p style={{ fontSize: '13px', color: 'var(--text-tertiary)' }}>Dashboard not found</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0d0d1a] flex flex-col">
-      {/* Nav */}
-      <nav className="flex items-center justify-between px-6 py-4 border-b border-white/5 flex-shrink-0">
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg-base)' }}>
+      {/* Titlebar */}
+      <nav
+        className="flex items-center justify-between flex-shrink-0"
+        style={{
+          height: '52px',
+          padding: '0 20px',
+          borderBottom: '1px solid var(--border-default)',
+          boxSizing: 'border-box',
+        }}
+      >
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-violet-600 rounded-lg flex items-center justify-center">
-              <Zap className="w-4 h-4 text-white fill-white" />
-            </div>
-            <span className="font-bold text-white tracking-tight">Pixii Autopilot</span>
+          <div
+            className="w-6 h-6 rounded-[4px] flex items-center justify-center"
+            style={{ background: '#7c3aed' }}
+          >
+            <Zap className="w-3.5 h-3.5 text-white fill-white" />
           </div>
-          <span className="text-gray-600">·</span>
-          <span className="text-sm text-gray-400 font-mono">{data.dashboard.asin}</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '13px' }}>
+            Pixii Autopilot
+          </span>
+          <span style={{ color: 'var(--border-strong)' }}>·</span>
+          <span style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
+            {data.dashboard.asin}
+          </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {data.dashboard.last_scanned_at && (
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
+            <div
+              className="flex items-center gap-1"
+              style={{ fontSize: '11px', color: 'var(--text-ghost)', fontFamily: 'var(--font-mono)' }}
+            >
               <Clock className="w-3 h-3" />
-              Scanned {formatDistanceToNow(new Date(data.dashboard.last_scanned_at), { addSuffix: true })}
+              {formatDistanceToNow(new Date(data.dashboard.last_scanned_at), { addSuffix: true })}
             </div>
           )}
 
@@ -130,44 +154,89 @@ export default function DashboardPage() {
           <button
             onClick={handleScan}
             disabled={scanning}
-            className="flex items-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 rounded-xl text-sm transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5"
+            style={{
+              height: '28px',
+              padding: '0 12px',
+              background: 'var(--bg-raised)',
+              border: '1px solid var(--border-default)',
+              borderRadius: '4px',
+              color: 'var(--text-secondary)',
+              fontSize: '12px',
+              fontWeight: 500,
+              fontFamily: 'var(--font-ui)',
+              cursor: scanning ? 'not-allowed' : 'pointer',
+              opacity: scanning ? 0.5 : 1,
+              transition: 'background-color 120ms ease',
+            }}
+            onMouseEnter={e => {
+              if (!scanning) (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-hover)';
+            }}
+            onMouseLeave={e => {
+              if (!scanning) (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-raised)';
+            }}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
-            {scanning ? 'Scanning...' : 'Scan Now'}
+            {scanning ? 'Scanning...' : 'Scan now'}
           </button>
         </div>
       </nav>
 
-      {/* Main */}
-      <div className="flex-1 flex gap-0 overflow-hidden">
-        {/* Left sidebar — listing + changes */}
-        <div className="w-80 flex-shrink-0 border-r border-white/5 flex flex-col overflow-hidden">
+      {/* Body */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left panel — listing + alerts */}
+        <div
+          className="flex flex-col overflow-hidden flex-shrink-0"
+          style={{ width: '300px', borderRight: '1px solid var(--border-default)' }}
+        >
           {/* Own listing */}
-          <div className="p-4 border-b border-white/5">
+          <div className="p-4" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
             <ListingPreview snapshot={data.ownSnapshot} />
           </div>
 
-          {/* Changes feed */}
+          {/* Alerts feed */}
           <div className="flex-1 overflow-y-auto">
-            <div className="px-4 py-3 flex items-center justify-between">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Competitor Alerts
-              </p>
+            <div
+              className="flex items-center justify-between px-4 py-3"
+              style={{ borderBottom: '1px solid var(--border-subtle)' }}
+            >
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  color: 'var(--text-ghost)',
+                }}
+              >
+                Competitor alerts
+              </span>
               {data.changes.length > 0 && (
-                <span className="text-xs bg-red-500/20 text-red-400 border border-red-500/20 px-2 py-0.5 rounded-full">
-                  {data.changes.length} new
+                <span
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    color: 'var(--status-error)',
+                    background: 'var(--status-error-muted)',
+                    border: '1px solid rgba(244,71,71,0.3)',
+                    borderRadius: '9999px',
+                    padding: '1px 8px',
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  {data.changes.length}
                 </span>
               )}
             </div>
 
             {data.changes.length === 0 ? (
-              <div className="px-4 py-8 text-center">
-                <Moon className="w-8 h-8 text-gray-700 mx-auto mb-3" />
-                <p className="text-sm text-gray-500 mb-1">No changes detected yet</p>
-                <p className="text-xs text-gray-600">Hit "Simulate" to see a demo alert</p>
+              <div className="flex flex-col items-center justify-center text-center p-8 gap-2">
+                <Moon className="w-6 h-6" style={{ color: 'var(--border-strong)' }} />
+                <p style={{ fontSize: '13px', color: 'var(--text-tertiary)' }}>No changes detected yet</p>
+                <p style={{ fontSize: '11px', color: 'var(--text-ghost)' }}>Hit "Simulate change" to see a demo</p>
               </div>
             ) : (
-              <div className="px-4 pb-4 space-y-2">
+              <div className="p-3 space-y-2">
                 {data.changes.map(change => (
                   <ChangeCard
                     key={change.id}
@@ -182,16 +251,18 @@ export default function DashboardPage() {
         </div>
 
         {/* Right — brief panel */}
-        <div className="flex-1 p-6 overflow-y-auto">
-          <div className="max-w-2xl mx-auto">
+        <div className="flex-1 overflow-y-auto p-6">
+          <div style={{ maxWidth: '640px', margin: '0 auto' }}>
             {selectedChange ? (
               <>
-                <div className="mb-6">
-                  <h2 className="text-xl font-bold text-white mb-1">
+                <div className="mb-5">
+                  <h2
+                    style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px', letterSpacing: '-0.01em' }}
+                  >
                     Competitor changed their {selectedChange.field.toLowerCase()}
                   </h2>
-                  <p className="text-sm text-gray-400">
-                    ASIN <span className="font-mono text-gray-300">{selectedChange.asin}</span>
+                  <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
+                    {selectedChange.asin}
                     {' · '}
                     {formatDistanceToNow(new Date(selectedChange.detected_at), { addSuffix: true })}
                   </p>
@@ -199,25 +270,77 @@ export default function DashboardPage() {
 
                 {/* Change diff */}
                 {selectedChange.field !== 'Main Image' && (
-                  <div className="bg-[#1a1a2e] border border-white/10 rounded-2xl p-5 mb-4">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">What Changed</p>
-                    <div className="space-y-2">
-                      <div className="bg-red-500/5 border border-red-500/20 rounded-lg px-3 py-2">
-                        <p className="text-xs text-gray-500 mb-1">Before</p>
-                        <p className="text-sm text-gray-300 line-through">{selectedChange.old_value}</p>
-                      </div>
-                      <div className="bg-green-500/5 border border-green-500/20 rounded-lg px-3 py-2">
-                        <p className="text-xs text-gray-500 mb-1">After</p>
-                        <p className="text-sm text-green-300">{selectedChange.new_value}</p>
-                      </div>
+                  <div
+                    className="mb-4 p-4 space-y-2"
+                    style={{
+                      background: 'var(--bg-raised)',
+                      border: '1px solid var(--border-default)',
+                      borderRadius: '6px',
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        color: 'var(--text-ghost)',
+                        marginBottom: '10px',
+                      }}
+                    >
+                      What changed
+                    </p>
+                    <div
+                      className="p-3"
+                      style={{
+                        background: 'var(--status-error-muted)',
+                        border: '1px solid rgba(244,71,71,0.2)',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <p style={{ fontSize: '10px', color: 'var(--text-ghost)', marginBottom: '2px' }}>Before</p>
+                      <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textDecoration: 'line-through' }}>
+                        {selectedChange.old_value}
+                      </p>
+                    </div>
+                    <div
+                      className="p-3"
+                      style={{
+                        background: 'var(--status-info-muted)',
+                        border: '1px solid rgba(103,150,230,0.2)',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      <p style={{ fontSize: '10px', color: 'var(--text-ghost)', marginBottom: '2px' }}>After</p>
+                      <p style={{ fontSize: '12px', color: 'var(--status-info)' }}>
+                        {selectedChange.new_value}
+                      </p>
                     </div>
                   </div>
                 )}
 
                 {selectedChange.field === 'Main Image' && (
-                  <div className="bg-orange-500/5 border border-orange-500/20 rounded-2xl p-5 mb-4">
-                    <p className="text-xs font-semibold text-orange-400 uppercase tracking-wider mb-2">Image Update Detected</p>
-                    <p className="text-sm text-gray-300">
+                  <div
+                    className="mb-4 p-4"
+                    style={{
+                      background: 'var(--status-warning-muted)',
+                      border: '1px solid rgba(205,151,49,0.3)',
+                      borderRadius: '6px',
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        color: 'var(--status-warning)',
+                        marginBottom: '6px',
+                      }}
+                    >
+                      Image update detected
+                    </p>
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                       Competitor swapped their main product image.
                       {selectedChange.new_value?.includes('lifestyle') && ' New image appears to be a lifestyle shot.'}
                     </p>
@@ -227,16 +350,21 @@ export default function DashboardPage() {
                 <BriefPanel change={selectedChange} />
               </>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center pt-20">
-                <div className="w-16 h-16 bg-violet-500/10 rounded-2xl flex items-center justify-center mb-4">
-                  <Zap className="w-8 h-8 text-violet-400" />
+              <div className="flex flex-col items-center justify-center text-center pt-24 gap-3">
+                <div
+                  className="w-12 h-12 rounded-[6px] flex items-center justify-center"
+                  style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-default)' }}
+                >
+                  <Zap className="w-5 h-5" style={{ color: 'var(--text-tertiary)' }} />
                 </div>
-                <h3 className="text-lg font-semibold text-white mb-2">Your Autopilot is live</h3>
-                <p className="text-gray-400 text-sm max-w-xs leading-relaxed">
-                  Listings are scanned every night. When a competitor makes a move, you'll get an instant Pixii brief here.
+                <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  Your Autopilot is live
+                </h3>
+                <p style={{ fontSize: '13px', color: 'var(--text-tertiary)', maxWidth: '280px', lineHeight: 1.6 }}>
+                  Listings are scanned every night. When a competitor makes a move, you'll see the brief here.
                 </p>
-                <p className="text-xs text-gray-600 mt-4">
-                  Use "Simulate Competitor Change" to see a demo
+                <p style={{ fontSize: '11px', color: 'var(--text-ghost)', fontFamily: 'var(--font-mono)' }}>
+                  Use "Simulate change" to preview
                 </p>
               </div>
             )}

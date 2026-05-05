@@ -34,14 +34,40 @@ export function SimulateButton({ dashboardId, onSimulated }: SimulateButtonProps
     <button
       onClick={handleSimulate}
       disabled={loading}
-      className="flex items-center gap-2 px-4 py-2 bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-orange-400 hover:text-orange-300 rounded-xl text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+      className="flex items-center gap-1.5"
+      style={{
+        height: '28px',
+        padding: '0 12px',
+        background: done ? 'var(--status-info-muted)' : 'var(--bg-raised)',
+        border: `1px solid ${done ? 'rgba(103,150,230,0.4)' : 'var(--border-default)'}`,
+        borderRadius: '4px',
+        color: done ? 'var(--status-info)' : 'var(--text-secondary)',
+        fontSize: '12px',
+        fontWeight: 500,
+        fontFamily: 'var(--font-ui)',
+        cursor: loading ? 'not-allowed' : 'pointer',
+        opacity: loading ? 0.6 : 1,
+        transition: 'background-color 120ms ease, border-color 120ms ease, color 120ms ease',
+      }}
+      onMouseEnter={e => {
+        if (!loading && !done) {
+          (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-hover)';
+          (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-primary)';
+        }
+      }}
+      onMouseLeave={e => {
+        if (!loading && !done) {
+          (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-raised)';
+          (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
+        }
+      }}
     >
       {loading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
       ) : (
-        <Zap className="w-4 h-4" />
+        <Zap className="w-3.5 h-3.5" />
       )}
-      {done ? 'Change Injected!' : loading ? 'Simulating...' : 'Simulate Competitor Change'}
+      {done ? 'Injected!' : loading ? 'Simulating...' : 'Simulate change'}
     </button>
   );
 }
