@@ -2,7 +2,11 @@ import { Resend } from 'resend';
 import type { Change } from './differ';
 import type { Brief } from './claude';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+let _resend: Resend | null = null;
+function getResend() {
+  if (!_resend) _resend = new Resend(process.env.RESEND_API_KEY!);
+  return _resend;
+}
 
 export interface ChangeWithBrief {
   change: Change;
@@ -38,7 +42,7 @@ export async function sendChangeAlert(
     </div>
   `).join('');
 
-  await resend.emails.send({
+  await getResend().emails.send({
     from: 'Pixii Autopilot <onboarding@resend.dev>',
     to: [email],
     subject: `⚡ ${items.length} competitor change${items.length > 1 ? 's' : ''} detected — ${ownAsin}`,
